@@ -1,0 +1,21 @@
+# Credenciales (nunca se suben)
+backend/credenciales.properties
+
+# Imágenes y sonidos (se vuelven a descargar con descargar_multimedia.js)
+backend/media/
+
+# Compilados y dependencias
+backend/target/
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+base-datos/generador/node_modules/
+
+# CSV descargados de PokéAPI (el generador los vuelve a bajar)
+base-datos/generador/csv/
+
+# Configuración de los programas
+.idea/
+.metadata/
+.vscode/
+*.log
