@@ -1,0 +1,105 @@
+:host {
+  display: block;
+}
+
+.tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px 16px;
+  height: 100%;
+  border-radius: 16px;
+  background: var(--tarjeta);
+  border: 3px solid #222;
+  box-shadow: 0 4px 0 #222;
+  color: var(--texto);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+/* Círculo de color del tipo detrás de la imagen */
+.tarjeta::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: 50%;
+  width: 140%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--color-tipo);
+  opacity: 0.18;
+  transition: opacity 0.15s;
+}
+
+.tarjeta:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 0 #222;
+}
+
+.tarjeta:hover::before {
+  opacity: 0.32;
+}
+
+.tarjeta:focus-visible {
+  outline: 4px solid var(--acento);
+  outline-offset: 2px;
+}
+
+.numero {
+  align-self: flex-start;
+  font-family: var(--fuente-pixel);
+  font-size: 0.6rem;
+  color: var(--texto-suave);
+  position: relative;
+}
+
+.imagen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.imagen img {
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+  transition: transform 0.2s;
+}
+
+.tarjeta:hover .imagen img {
+  transform: scale(1.08);
+}
+
+.sin-imagen {
+  font-family: var(--fuente-pixel);
+  font-size: 2rem;
+  color: #c3c9d1;
+}
+
+.nombre {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+  position: relative;
+}
+
+.tipos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+}
+
+.tipos .chip-tipo {
+  font-size: 0.65rem;
+  padding: 2px 8px;
+}

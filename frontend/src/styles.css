@@ -1,0 +1,121 @@
+/* ===== Estilos globales de la Pokédex ===== */
+:root {
+  --rojo: #dc0a2d;
+  --rojo-oscuro: #a00720;
+  --pantalla: #f4f6f8;
+  --tarjeta: #ffffff;
+  --texto: #1f2329;
+  --texto-suave: #5f6b7a;
+  --borde: #dfe3e8;
+  --acento: #2f9fe6;
+  --fuente-pixel: 'Press Start 2P', monospace;
+  --fuente: 'Nunito', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  color: var(--texto);
+  background:
+    radial-gradient(circle at 20% 10%, #3a3f4b 0, transparent 40%),
+    radial-gradient(circle at 80% 90%, #3a3f4b 0, transparent 40%),
+    #23262d;
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+/* Etiqueta de tipo (Fuego, Agua...). El color se pone desde el componente */
+.chip-tipo {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+/* Botón con estilo de Pokédex */
+.boton {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 3px solid #222;
+  background: #fff;
+  color: var(--texto);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #222;
+  transition: transform 0.05s;
+}
+
+.boton:hover:not(:disabled) {
+  background: #fff4c2;
+}
+
+.boton:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #222;
+}
+
+.boton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.boton.activo {
+  background: #ffd43b;
+}
+
+/* Mensajes de carga, error y vacío */
+.mensaje {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--texto-suave);
+}
+
+.mensaje strong {
+  display: block;
+  font-family: var(--fuente-pixel);
+  font-size: 0.85rem;
+  color: var(--texto);
+  margin-bottom: 12px;
+}
+
+/* Pokébola girando mientras carga */
+.pokebola-carga {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  border: 4px solid #222;
+  background: linear-gradient(to bottom, var(--rojo) 0 46%, #222 46% 54%, #fff 54%);
+  position: relative;
+  animation: girar 0.9s linear infinite;
+}
+
+.pokebola-carga::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #222;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}

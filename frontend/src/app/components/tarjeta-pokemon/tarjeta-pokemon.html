@@ -1,0 +1,20 @@
+<a class="tarjeta" [routerLink]="['/pokemon', pokemon.idEspecie]" (click)="alAbrir()"
+   [style.--color-tipo]="colorPrincipal">
+  <span class="numero">{{ numero }}</span>
+
+  <div class="imagen">
+    @if (urlImagen && !imagenFallo) {
+    <img [src]="urlImagen" [alt]="pokemon.nombre" loading="lazy" (error)="imagenFallo = true">
+    } @else {
+    <span class="sin-imagen">?</span>
+    }
+  </div>
+
+  <h3 class="nombre">{{ pokemon.nombre }}</h3>
+
+  <div class="tipos">
+    @for (tipo of pokemon.tipos; track tipo.idTipo) {
+    <span class="chip-tipo" [style.background]="colorTipo(tipo.identificador)">{{ tipo.nombre }}</span>
+    }
+  </div>
+</a>

@@ -1,0 +1,168 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cabecera h2 {
+  margin: 0;
+  font-family: var(--fuente-pixel);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tarjeta-info {
+  margin: 0;
+  padding: 16px 18px;
+  border: 3px solid #222;
+  border-radius: 14px;
+  background: var(--tarjeta);
+  box-shadow: 0 4px 0 #222;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+legend {
+  padding: 0 6px;
+  font-family: var(--fuente-pixel);
+  font-size: 0.7rem;
+  color: var(--rojo-oscuro);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+label > span,
+.etiqueta {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--texto-suave);
+}
+
+input,
+select,
+textarea {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 2px solid #222;
+  background: #fff;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(47, 159, 230, 0.35);
+}
+
+input:disabled {
+  background: #eceff3;
+  color: var(--texto-suave);
+}
+
+textarea {
+  resize: vertical;
+}
+
+small {
+  color: var(--texto-suave);
+}
+
+.casillas {
+  display: flex;
+  gap: 20px;
+}
+
+.casilla {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.casilla input {
+  width: 18px;
+  height: 18px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #222;
+  background: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chip.activo {
+  background: var(--acento);
+  color: #fff;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #ffe3e3;
+  border: 2px solid #c92a2a;
+  color: #c92a2a;
+  font-weight: 700;
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.boton.guardar {
+  background: #51cf66;
+}
+
+.boton.guardar:hover:not(:disabled) {
+  background: #40c057;
+}
+
+@media (max-width: 640px) {
+  .cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .acciones .boton {
+    flex: 1;
+  }
+}

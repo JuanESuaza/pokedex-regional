@@ -1,0 +1,93 @@
+<section class="lista">
+  @if (mensajeExito) {
+  <div class="aviso-exito">
+    <span>✅ {{ mensajeExito }}</span>
+    <button type="button" (click)="cerrarMensaje()" aria-label="Cerrar">✕</button>
+  </div>
+  }
+
+  <div class="barra-superior">
+    <label class="busqueda">
+      <span class="icono" aria-hidden="true">🔍</span>
+      <input type="search" [ngModel]="busqueda" (ngModelChange)="alEscribir($event)"
+             placeholder="Busca por nombre o número (pika, ピカ, 25...)" aria-label="Buscar Pokémon">
+    </label>
+    <a routerLink="/pokemon/nuevo" class="boton nuevo">＋ Nuevo Pokémon</a>
+  </div>
+
+  <div class="filtros">
+    <select [ngModel]="idTipo" (ngModelChange)="alCambiarTipo($event)" aria-label="Filtrar por tipo">
+      <option [ngValue]="null">Todos los tipos</option>
+      @for (tipo of tipos; track tipo.idTipo) {
+      <option [ngValue]="tipo.idTipo">{{ tipo.nombre }}</option>
+      }
+    </select>
+
+    <select [ngModel]="idGenero" (ngModelChange)="alCambiarGenero($event)" aria-label="Filtrar por género">
+      <option [ngValue]="null">Todos los géneros</option>
+      @for (genero of generos; track genero.id) {
+      <option [ngValue]="genero.id">{{ genero.nombre }}</option>
+      }
+    </select>
+
+    <input type="search" class="campo-ataque" list="lista-ataques" [ngModel]="textoAtaque"
+           (ngModelChange)="alCambiarAtaque($event)" placeholder="Ataque (ej: Rayo)" aria-label="Filtrar por ataque">
+    <datalist id="lista-ataques">
+      @for (ataque of ataques; track ataque.id) {
+      <option [value]="ataque.nombre"></option>
+      }
+    </datalist>
+
+    @if (hayFiltros) {
+    <button type="button" class="boton" (click)="limpiarFiltros()">Limpiar</button>
+    }
+  </div>
+
+  <div class="regiones" role="group" aria-label="Filtrar por regiones">
+    <span class="etiqueta">Regiones:</span>
+    @for (region of regiones; track region.idRegion) {
+    <button type="button" class="chip" [class.activo]="regionSeleccionada(region.idRegion)"
+            [attr.aria-pressed]="regionSeleccionada(region.idRegion)" (click)="alternarRegion(region.idRegion)">
+      {{ region.nombre }}
+    </button>
+    }
+  </div>
+
+  @if (error) {
+  <div class="mensaje">
+    <strong>Sin conexión</strong>
+    No se pudo conectar con el servidor. Revisa que el back (Spring Boot) esté corriendo en el puerto 8081.
+    <div><button type="button" class="boton reintentar" (click)="cargar()">Reintentar</button></div>
+  </div>
+  } @else if (cargando && pokemones.length === 0) {
+  <div class="mensaje">
+    <div class="pokebola-carga"></div>
+    Cargando Pokédex...
+  </div>
+  } @else if (pokemones.length === 0) {
+  <div class="mensaje">
+    <strong>Ningún Pokémon</strong>
+    No hay Pokémon que coincidan con la búsqueda.
+  </div>
+  } @else {
+  <p class="resumen">
+    {{ totalElementos }} Pokémon · página {{ pagina + 1 }} de {{ totalPaginas }}
+  </p>
+
+  <div class="cuadricula" [class.cargando]="cargando">
+    @for (pokemon of pokemones; track pokemon.idEspecie) {
+    <app-tarjeta-pokemon [pokemon]="pokemon" />
+    }
+  </div>
+
+  @if (totalPaginas > 1) {
+  <nav class="paginacion" aria-label="Paginación">
+    <button type="button" class="boton" (click)="irAPagina(0)" [disabled]="pagina === 0" aria-label="Primera página">«</button>
+    <button type="button" class="boton" (click)="irAPagina(pagina - 1)" [disabled]="pagina === 0">◀ Anterior</button>
+    <span class="pagina-actual">{{ pagina + 1 }} / {{ totalPaginas }}</span>
+    <button type="button" class="boton" (click)="irAPagina(pagina + 1)" [disabled]="pagina >= totalPaginas - 1">Siguiente ▶</button>
+    <button type="button" class="boton" (click)="irAPagina(totalPaginas - 1)" [disabled]="pagina >= totalPaginas - 1" aria-label="Última página">»</button>
+  </nav>
+  }
+  }
+</section>

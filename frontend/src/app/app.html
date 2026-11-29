@@ -1,0 +1,29 @@
+<div class="pokedex">
+  <header class="tapa">
+    <a routerLink="/" class="lente" aria-label="Ir al inicio">
+      <span class="lente-brillo"></span>
+    </a>
+    <div class="luces" aria-hidden="true">
+      <span class="luz roja"></span>
+      <span class="luz amarilla"></span>
+      <span class="luz verde"></span>
+    </div>
+    <div class="titulo">
+      <h1>Pokédex</h1>
+      <p>Nacional · 1025 Pokémon</p>
+    </div>
+    <button type="button" class="boton-sonido" (click)="alternarSonido()"
+            [attr.aria-label]="silenciado ? 'Activar sonido' : 'Silenciar'"
+            [title]="silenciado ? 'Activar sonido' : 'Silenciar'">
+      {{ silenciado ? '🔇' : '🔊' }}
+    </button>
+  </header>
+
+  <main class="cuerpo">
+    <router-outlet />
+  </main>
+
+  <footer class="pie">
+    <span class="rejilla" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </footer>
+</div>

@@ -1,0 +1,150 @@
+<section class="formulario">
+  <header class="cabecera">
+    <button type="button" class="boton" (click)="cancelar()">← Volver</button>
+    <h2>{{ modoEdicion ? 'Editar Pokémon #' + idEditando : 'Nuevo Pokémon' }}</h2>
+  </header>
+
+  @if (cargando) {
+  <div class="mensaje">
+    <div class="pokebola-carga"></div>
+    Cargando datos...
+  </div>
+  } @else {
+  <form (ngSubmit)="guardar()" novalidate>
+
+    <!-- ===== Datos básicos ===== -->
+    <fieldset class="tarjeta-info">
+      <legend>Datos básicos</legend>
+      <div class="rejilla">
+        <label>
+          <span>Número nacional *</span>
+          <input type="number" name="idEspecie" min="1" [(ngModel)]="formulario.idEspecie"
+                 [disabled]="modoEdicion" placeholder="1026">
+          @if (modoEdicion) { <small>El número no se puede cambiar.</small> }
+        </label>
+        <label>
+          <span>Generación *</span>
+          <select name="idGeneracion" [(ngModel)]="formulario.idGeneracion">
+            <option [ngValue]="null" disabled>Elige una</option>
+            @for (g of generaciones; track g.id) {
+            <option [ngValue]="g.id">{{ g.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Género *</span>
+          <select name="idGenero" [(ngModel)]="formulario.idGenero">
+            <option [ngValue]="null" disabled>Elige uno</option>
+            @for (g of generos; track g.id) {
+            <option [ngValue]="g.id">{{ g.nombre }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="casillas">
+        <label class="casilla">
+          <input type="checkbox" name="esLegendario" [(ngModel)]="formulario.esLegendario"> Legendario
+        </label>
+        <label class="casilla">
+          <input type="checkbox" name="esMitico" [(ngModel)]="formulario.esMitico"> Mítico
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- ===== Nombres ===== -->
+    <fieldset class="tarjeta-info">
+      <legend>Nombres</legend>
+      <div class="rejilla">
+        <label>
+          <span>Español *</span>
+          <input type="text" name="nombre" maxlength="60" [(ngModel)]="formulario.nombre" placeholder="Pikachu">
+        </label>
+        <label>
+          <span>Inglés</span>
+          <input type="text" name="nombreIngles" maxlength="60" [(ngModel)]="formulario.nombreIngles">
+        </label>
+        <label>
+          <span>Japonés</span>
+          <input type="text" name="nombreJapones" maxlength="60" [(ngModel)]="formulario.nombreJapones">
+        </label>
+      </div>
+      <label>
+        <span>Categoría</span>
+        <input type="text" name="categoria" maxlength="60" [(ngModel)]="formulario.categoria" placeholder="Pokémon Ratón">
+      </label>
+      <label>
+        <span>Descripción</span>
+        <textarea name="descripcion" rows="3" maxlength="500" [(ngModel)]="formulario.descripcion"></textarea>
+      </label>
+    </fieldset>
+
+    <!-- ===== Tipos y medidas ===== -->
+    <fieldset class="tarjeta-info">
+      <legend>Tipos y medidas</legend>
+      <div class="rejilla">
+        <label>
+          <span>Tipo principal *</span>
+          <select name="idTipoPrincipal" [(ngModel)]="formulario.idTipoPrincipal">
+            <option [ngValue]="null" disabled>Elige uno</option>
+            @for (t of tipos; track t.idTipo) {
+            <option [ngValue]="t.idTipo">{{ t.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Tipo secundario</span>
+          <select name="idTipoSecundario" [(ngModel)]="formulario.idTipoSecundario">
+            <option [ngValue]="null">Ninguno</option>
+            @for (t of tipos; track t.idTipo) {
+            <option [ngValue]="t.idTipo">{{ t.nombre }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Altura (m) *</span>
+          <input type="number" name="alturaMetros" min="0" step="0.1" [(ngModel)]="formulario.alturaMetros">
+        </label>
+        <label>
+          <span>Peso (kg) *</span>
+          <input type="number" name="pesoKilogramos" min="0" step="0.1" [(ngModel)]="formulario.pesoKilogramos">
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- ===== Regiones y evolución ===== -->
+    <fieldset class="tarjeta-info">
+      <legend>Regiones y evolución</legend>
+      <span class="etiqueta">Regiones donde aparece</span>
+      <div class="chips">
+        @for (r of regiones; track r.idRegion) {
+        <button type="button" class="chip" [class.activo]="regionSeleccionada(r.idRegion)"
+                (click)="alternarRegion(r.idRegion)">
+          {{ r.nombre }}
+        </button>
+        }
+      </div>
+      <div class="rejilla">
+        <label>
+          <span>Evoluciona de (número)</span>
+          <input type="number" name="idPreevolucion" min="1" [(ngModel)]="formulario.idPreevolucion" placeholder="Ej: 172">
+        </label>
+        <label>
+          <span>Link de la imagen</span>
+          <input type="url" name="urlImagen" maxlength="200" [(ngModel)]="formulario.urlImagen" placeholder="https://...">
+        </label>
+      </div>
+    </fieldset>
+
+    @if (error) {
+    <p class="error">{{ error }}</p>
+    }
+
+    <div class="acciones">
+      <button type="button" class="boton" (click)="cancelar()" [disabled]="guardando">Cancelar</button>
+      <button type="submit" class="boton guardar" [disabled]="guardando">
+        {{ guardando ? 'Guardando...' : (modoEdicion ? 'Guardar cambios' : 'Crear Pokémon') }}
+      </button>
+    </div>
+  </form>
+  }
+</section>

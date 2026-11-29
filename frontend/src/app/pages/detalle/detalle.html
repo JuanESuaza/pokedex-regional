@@ -1,0 +1,290 @@
+@if (cargando && !detalle) {
+<div class="mensaje">
+  <div class="pokebola-carga"></div>
+  Buscando Pokémon...
+</div>
+} @else if (error) {
+<div class="mensaje">
+  <strong>¡Ups!</strong>
+  {{ error }}
+  <div><button type="button" class="boton reintentar" (click)="volver()">Volver a la lista</button></div>
+</div>
+} @else if (detalle && forma) {
+<section class="detalle" [class.cargando]="cargando" [style.--color-tipo]="colorPrincipal">
+
+  <!-- ===== Navegación ===== -->
+  <nav class="navegacion">
+    <div class="grupo">
+      <button type="button" class="boton" (click)="volver()">← Lista</button>
+      <button type="button" class="boton" (click)="editar()">✏️ Editar</button>
+      <button type="button" class="boton eliminar" (click)="abrirEliminar()">🗑️ Eliminar</button>
+    </div>
+    <div class="flechas">
+      <button type="button" class="boton" (click)="irA(detalle.idEspecie - 1)" [disabled]="detalle.idEspecie <= 1">
+        ◀ <span class="numero-flecha">{{ formatearNumero(detalle.idEspecie - 1) }}</span>
+      </button>
+      <button type="button" class="boton" (click)="irA(detalle.idEspecie + 1)" [disabled]="detalle.idEspecie >= TOTAL_ESPECIES">
+        <span class="numero-flecha">{{ formatearNumero(detalle.idEspecie + 1) }}</span> ▶
+      </button>
+    </div>
+  </nav>
+
+  <div class="contenido">
+
+    <!-- ===== Panel izquierdo: pantalla con la imagen ===== -->
+    <div class="panel-pantalla">
+      <div class="marco">
+        <div class="puntos" aria-hidden="true"><i></i><i></i></div>
+        <div class="pantalla">
+          <span class="numero-fondo">{{ numero }}</span>
+          @if (urlImagen && !imagenFallo) {
+          <img class="arte" [src]="urlImagen" [alt]="nombreEspanol" (error)="imagenFallo = true">
+          } @else {
+          <span class="sin-imagen">?</span>
+          }
+          @if (verShiny) {
+          <span class="etiqueta-shiny">✨ Shiny</span>
+          }
+        </div>
+        <div class="controles">
+          <button type="button" class="boton" [class.activo]="verShiny" (click)="alternarShiny()"
+                  [disabled]="!tieneShiny()" title="Ver versión shiny">✨ Shiny</button>
+          <button type="button" class="boton" (click)="reproducirGrito('Grito actual')"
+                  [disabled]="!tieneGrito('Grito actual')" title="Escuchar grito">🔊 Grito</button>
+          <button type="button" class="boton" (click)="reproducirGrito('Grito clásico')"
+                  [disabled]="!tieneGrito('Grito clásico')" title="Escuchar grito clásico (8 bits)">📼 Clásico</button>
+        </div>
+      </div>
+
+      @if (detalle.formas.length > 1) {
+      <div class="tarjeta-info">
+        <h3>Formas ({{ detalle.formas.length }})</h3>
+        <div class="lista-formas">
+          @for (f of detalle.formas; track f.idPokemon) {
+          <button type="button" class="chip-forma" [class.activa]="f === forma" (click)="seleccionarForma(f)">
+            {{ nombreForma(f) }}
+          </button>
+          }
+        </div>
+      </div>
+      }
+    </div>
+
+    <!-- ===== Panel derecho: información ===== -->
+    <div class="panel-info">
+      <header class="cabecera">
+        <span class="numero">{{ numero }}</span>
+        <h2>{{ nombreEspanol }}</h2>
+        @if (!forma.esFormaBase) {
+        <p class="forma-actual">Forma: {{ nombreForma(forma) }}</p>
+        }
+        <div class="insignias">
+          <span class="insignia">{{ detalle.generacion }}</span>
+          <span class="insignia genero" [title]="detalle.genero">{{ simboloGenero }} {{ detalle.genero }}</span>
+          @if (detalle.esLegendario) {
+          <span class="insignia dorada">★ Legendario</span>
+          }
+          @if (detalle.esMitico) {
+          <span class="insignia mitica">✦ Mítico</span>
+          }
+        </div>
+        <div class="tipos">
+          @for (tipo of forma.tipos; track tipo.idTipo) {
+          <span class="chip-tipo" [style.background]="colorTipo(tipo.identificador)">{{ tipo.nombre }}</span>
+          }
+        </div>
+      </header>
+
+      <!-- Nombres en 3 idiomas -->
+      <div class="tarjeta-info">
+        <h3>Nombres</h3>
+        <div class="nombres">
+          @for (n of detalle.nombres; track n.codigoIdioma) {
+          <button type="button" class="nombre-idioma" [class.activo]="n.codigoIdioma === idioma"
+                  (click)="seleccionarIdioma(n.codigoIdioma)">
+            <span class="idioma">{{ n.idioma }}</span>
+            <span class="nombre">{{ n.nombre }}</span>
+          </button>
+          }
+        </div>
+        @if (nombreActual; as actual) {
+        <p class="categoria">{{ actual.categoria }}</p>
+        <p class="descripcion">{{ actual.descripcion || 'Sin descripción en este idioma.' }}</p>
+        }
+      </div>
+
+      <!-- Datos físicos -->
+      <div class="datos">
+        <div class="dato">
+          <span class="etiqueta">Altura</span>
+          <span class="valor">{{ forma.alturaMetros }} m</span>
+        </div>
+        <div class="dato">
+          <span class="etiqueta">Peso</span>
+          <span class="valor">{{ forma.pesoKilogramos }} kg</span>
+        </div>
+        <div class="dato">
+          <span class="etiqueta">Exp. base</span>
+          <span class="valor">{{ forma.experienciaBase ?? '—' }}</span>
+        </div>
+      </div>
+
+      <!-- Habilidades -->
+      <div class="tarjeta-info">
+        <h3>Habilidades</h3>
+        @if (forma.habilidades.length === 0) {
+        <p class="vacio">Sin habilidades registradas.</p>
+        } @else {
+        <div class="habilidades">
+          @for (h of forma.habilidades; track h.nombre) {
+          <span class="habilidad" [class.oculta]="h.esOculta">
+                  {{ h.nombre }}
+                  @if (h.esOculta) { <small>(oculta)</small> }
+                </span>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="tarjeta-info">
+        <h3>Estadísticas base</h3>
+        @for (estadistica of forma.estadisticas; track estadistica.nombre) {
+        <div class="estadistica">
+          <span class="nombre-est">{{ estadistica.nombre }}</span>
+          <span class="valor-est">{{ estadistica.valorBase }}</span>
+          <div class="barra">
+            <div class="relleno" [style.width.%]="porcentaje(estadistica.valorBase)"
+                 [style.background]="colorEstadistica(estadistica.valorBase)"></div>
+          </div>
+        </div>
+        }
+        <div class="estadistica total">
+          <span class="nombre-est">Total</span>
+          <span class="valor-est">{{ totalEstadisticas }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Evolución ===== -->
+  <div class="tarjeta-info">
+    <h3>Evolución</h3>
+    @if (!detalle.evolucionaDe && detalle.evolucionaA.length === 0) {
+    <p class="vacio">Este Pokémon no evoluciona.</p>
+    } @else {
+    <div class="cadena">
+      @if (detalle.evolucionaDe; as previa) {
+      <a class="eslabon" [routerLink]="['/pokemon', previa.idEspecie]">
+        @if (urlReferencia(previa); as url) { <img [src]="url" [alt]="previa.nombre" loading="lazy"> }
+        <span class="num">{{ formatearNumero(previa.idEspecie) }}</span>
+        <span>{{ previa.nombre }}</span>
+      </a>
+      <span class="flecha">➜</span>
+      }
+      <div class="eslabon actual">
+        @if (urlImagen) { <img [src]="urlImagen" [alt]="nombreEspanol"> }
+        <span class="num">{{ numero }}</span>
+        <span>{{ nombreEspanol }}</span>
+      </div>
+      @if (detalle.evolucionaA.length > 0) {
+      <span class="flecha">➜</span>
+      <div class="siguientes">
+        @for (siguiente of detalle.evolucionaA; track siguiente.idEspecie) {
+        <a class="eslabon" [routerLink]="['/pokemon', siguiente.idEspecie]">
+          @if (urlReferencia(siguiente); as url) { <img [src]="url" [alt]="siguiente.nombre" loading="lazy"> }
+          <span class="num">{{ formatearNumero(siguiente.idEspecie) }}</span>
+          <span>{{ siguiente.nombre }}</span>
+        </a>
+        }
+      </div>
+      }
+    </div>
+    }
+  </div>
+
+  <!-- ===== Regiones ===== -->
+  <div class="tarjeta-info">
+    <h3>Número en cada región</h3>
+    @if (gruposRegion.length === 0) {
+    <p class="vacio">No aparece en ninguna Pokédex regional.</p>
+    } @else {
+    <div class="regiones">
+      @for (grupo of gruposRegion; track grupo.region) {
+      <div class="region">
+        <h4>{{ grupo.region }}</h4>
+        @for (entrada of grupo.entradas; track entrada.subregion) {
+        <div class="entrada">
+          <span>{{ entrada.subregion }}</span>
+          <span class="num">#{{ entrada.numero }}</span>
+        </div>
+        }
+      </div>
+      }
+    </div>
+    }
+  </div>
+
+  <!-- ===== Ataques ===== -->
+  <div class="tarjeta-info">
+    <h3>Ataques que puede aprender
+      @if (!forma.esFormaBase) { <small>({{ nombreForma(forma) }})</small> }
+    </h3>
+
+    @if (cargandoMovimientos) {
+    <div class="mensaje"><div class="pokebola-carga"></div></div>
+    } @else if (movimientos.length === 0) {
+    <p class="vacio">Esta forma no tiene ataques registrados.</p>
+    } @else {
+    <div class="pestanas">
+      @for (metodo of metodos; track metodo) {
+      <button type="button" class="boton" [class.activo]="metodo === metodoSeleccionado" (click)="seleccionarMetodo(metodo)">
+        {{ metodo }}
+      </button>
+      }
+    </div>
+
+    <div class="tabla-contenedor">
+      <table class="tabla-ataques">
+        <thead>
+        <tr>
+          @if (metodoSeleccionado === 'Por nivel') { <th>Nv.</th> }
+          <th>Ataque</th>
+          <th>Tipo</th>
+          <th>Categoría</th>
+          <th>Poder</th>
+          <th>Precisión</th>
+          <th>PP</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (m of movimientosFiltrados; track m.idMovimiento) {
+        <tr>
+          @if (metodoSeleccionado === 'Por nivel') { <td class="centro">{{ m.nivel ?? '—' }}</td> }
+          <td class="nombre-ataque">{{ m.nombre }}</td>
+          <td><span class="chip-tipo" [style.background]="colorTipo(m.tipo.identificador)">{{ m.tipo.nombre }}</span></td>
+          <td>{{ m.clase ?? '—' }}</td>
+          <td class="centro">{{ m.potencia ?? '—' }}</td>
+          <td class="centro">{{ m.precision ?? '—' }}</td>
+          <td class="centro">{{ m.pp ?? '—' }}</td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+</section>
+
+@if (mostrarModal) {
+<app-modal-confirmacion
+  titulo="¿Eliminar este Pokémon?"
+  [mensaje]="'Se borrará lo siguiente de la base de datos:'"
+  [detalles]="detallesEliminar"
+  textoConfirmar="Sí, eliminar"
+  [procesando]="eliminando"
+  [error]="errorEliminar"
+  (confirmar)="confirmarEliminar()"
+  (cancelar)="cerrarModal()" />
+}
+}
